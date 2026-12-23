@@ -182,6 +182,7 @@ Ecco alcuni esempi. Quando rispondi "decidi tu", l'AI sceglie e ti dice cosa ha 
 | Cartella o file | Cosa contiene |
 |---|---|
 | [`PROMPT.md`](PROMPT.md) | le istruzioni da dare all'AI: è da qui che si parte |
+| [`DETTAGLI.md`](DETTAGLI.md) | le istruzioni da dare all'AI per rendere più fedele, stanza per stanza, una casa già finita |
 | [`AGGIORNA.md`](AGGIORNA.md) | le istruzioni da dare all'AI per portare alla nuova versione una casa 3D già fatta |
 | `VERSIONE` | il numero della versione del kit. Se modifichi il kit, l'AI numera le tue modifiche a parte, nel file `VERSIONE_MIA` |
 | [`LEGGIMI.md`](LEGGIMI.md) | la spiegazione tecnica, per l'AI e per chi è curioso |
@@ -190,6 +191,14 @@ Ecco alcuni esempi. Quando rispondi "decidi tu", l'AI sceglie e ti dice cosa ha 
 | `scheda_ha/` | la parte che si installa in Home Assistant |
 | `prove/` | le prove automatiche, che controllano la casa 3D come la vedrebbe un iPad |
 | `strumenti/` | un programma che rende il modello più leggero |
+
+## Vuoi una casa ancora più fedele?
+
+Quando la casa 3D è finita, l'AI ti chiede se vuoi dettagliarla, una stanza alla volta. Scegli tu la stanza e fin dove arrivare: solo i mobili uguali ai tuoi, oppure anche lampade, piante, elettrodomestici e gli oggetti che la rendono riconoscibile. L'AI ti dice quali foto e quali misure servono, ti mostra il confronto con le tue foto e va avanti solo con il tuo sì.
+
+Puoi fermarti dopo ogni stanza. Più dettagli chiedi, più tempo serve e più consumi il limite di utilizzo della tua AI. Per farlo in un secondo momento, apri la tua AI nella cartella del kit e incolla il messaggio che trovi in cima a [`DETTAGLI.md`](DETTAGLI.md).
+
+---
 
 ## Hai già la tua casa 3D? Aggiornala
 

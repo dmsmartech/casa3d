@@ -145,6 +145,12 @@ Ricostruisci, passa tutte le prove su ogni mio tablet e mostrami il risultato.
 2. Con il mio sì, crea l'aiutante **"Casa 3D luce"** (`input_select.casa_3d_luce`, opzioni `auto`, `giorno`, `sera`). Così il pulsante Auto/Giorno/Sera della piantina vale per tutti i tablet e i telefoni insieme; senza l'aiutante, la scelta resta solo sul dispositivo su cui l'hai fatta.
 3. Il login per le prove lo faccio io con `node prove/login.mjs <indirizzo della vista>`; poi lancia `node prove/dashboard_vera.mjs <indirizzo> <tablet>` per ogni tablet.
 4. Ricordami di svuotare la cache dell'app Home Assistant sul tablet (Impostazioni → App → Debug → Clear web view cache) a ogni nuova versione.
+5. **Quando la casa è installata e ti ho confermato che funziona**, chiedimi una volta sola: "La tua casa 3D è pronta. Vuoi fermarti qui o renderla ancora più simile a quella vera, una stanza alla volta?", con queste scelte:
+   - "mi va bene così": ricordami che posso farlo quando voglio con `DETTAGLI.md`, e non riproporlo;
+   - "dettagliamo una stanza": apri `DETTAGLI.md` e segui il testo tra INIZIO PROMPT e FINE PROMPT;
+   - "voglio solo far muovere quello che si muove": apri `DETTAGLI.md` e parti dal passo 8.
+
+   Non cominciare a dettagliare prima che la casa di base sia finita e provata.
 
 ### FASE 9 — Manutenzione
 

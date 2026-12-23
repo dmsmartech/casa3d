@@ -387,6 +387,25 @@ for k, u in UNITI.items():
     me.materials.clear()
 for o in list(bpy.data.objects):
     if o.type != "MESH": bpy.data.objects.remove(o, do_unlink=True)
+# cuocendo solo alcuni gruppi (GRUPPI) gli altri tengono la luce già cotta, quindi devono tenere anche la loro geometria di
+# prima: Blender a ogni cottura dispone i pezzi nella mappa in modo un po' diverso, e la luce vecchia finirebbe nei punti sbagliati
+_glb = os.path.join(OUT, f"casa_{PIANO_N}.glb")
+if GRUPPI and not SOLO_GEOM:
+    _fissi = [k for k in UNITI if k not in GRUPPI and not k.startswith("vetro")]
+    if _fissi and not os.path.exists(_glb): raise SystemExit("GRUPPI: manca la cottura completa precedente in " + OUT)
+    if _fissi:
+        _prima = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=_glb)
+        _nuovi = [o for o in bpy.data.objects if o not in _prima]
+        _vecchi = {o.name.split(".")[0]: o for o in _nuovi if o.type == "MESH"}
+        _mancano = [k for k in _fissi if "G_" + k not in _vecchi]
+        if _mancano: raise SystemExit("GRUPPI: questi gruppi sono nuovi e vanno cotti anche loro: " + ", ".join(_mancano))
+        _tenuti = []
+        for k in _fissi:
+            v = _vecchi["G_" + k]; bpy.data.objects.remove(UNITI[k], do_unlink=True); v.name = "G_" + k; v.data.materials.clear()
+            UNITI[k] = v; _tenuti.append(v); meta["gruppi"][k]["tris"] = sum(len(p.vertices) - 2 for p in v.data.polygons)
+        for o in _nuovi:
+            if o not in _tenuti: bpy.data.objects.remove(o, do_unlink=True)
+        print("GEOMETRIA TENUTA DALLA COTTURA PRECEDENTE", _fissi, flush=True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"casa_{PIANO_N}.glb"), export_format="GLB", export_materials="NONE",
                           export_normals=True, export_texcoords=True, export_apply=True, export_yup=True)
 vecchio = {}

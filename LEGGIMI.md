@@ -112,6 +112,20 @@ cd prove && node dashboard_vera.mjs http://homeassistant.local:8123/la-dashboard
 
 8. Sull'iPad, nell'app di Home Assistant: Impostazioni → App → Debug → **Clear web view cache**, a ogni nuova versione.
 
+## Ricuocere solo una stanza
+
+Con `GRUPPI=cucina` si ricuoce una stanza sola, nella cartella di una cottura completa già fatta e con la stessa qualità:
+
+```bash
+cd blender && GRUPPI=cucina RES=2048 RESL=1024 CAMP=256 MODELLO=casa_terra.py PIANO=terra "$BLENDER" -b --python-exit-code 1 -P cuoci.py -- ../cotto_terra
+```
+
+- Le altre stanze conservano la loro luce **e la loro geometria**: Blender dispone i pezzi nell'immagine della luce in modo un po' diverso a ogni cottura, quindi le due cose devono restare in coppia. Nel registro compare `GEOMETRIA TENUTA DALLA COTTURA PRECEDENTE`.
+- I gruppi nuovi vanno sempre elencati, separati da virgole.
+- Se si aggiunge, toglie o sposta una lampada, vanno elencati tutti i gruppi che illumina, comprese le tende.
+- Se cambiano muri, porte o finestre, si ricuoce il piano intero.
+- La cartella `cotto_<piano>` va quindi conservata anche a casa finita. Prima di ricuocere, fanne una copia.
+
 ## Piani
 
 - `motore.piani` elenca i piani **dal basso verso l'alto**, con nomi liberi: `["terra"]`, `["terra", "primo"]`, `["taverna", "terra", "primo", "mansarda"]`. Il primo è il piano **base**: si carica per primo e porta l'inquadratura della casa e l'ombra a terra.

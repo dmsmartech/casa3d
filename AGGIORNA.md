@@ -28,7 +28,7 @@ Voglio aggiornare la mia casa 3D per Home Assistant alla versione più recente d
 - **Le mie modifiche restano.** Se ho cambiato il kit, anche nel codice della scheda o del motore, quello che ho fatto è voluto: non toglierlo, non riportarlo com'era e non propormi di toglierlo. Le novità si aggiungono a quello che c'è. Chiedimi solo quando una novità va davvero in conflitto con una mia modifica.
 - Nelle prove non comandare mai allarmi, serrature, cancelli o garage.
 - Prima di modificare una mia dashboard salva una copia del suo JSON nella cartella del kit, e installa in Home Assistant solo dopo il mio sì.
-- **Non toccare mai quello che è della mia casa:** `scheda_ha/casa.config.js`, la cartella `modello_web`, i miei modelli Blender e le cotture, `prove/comune.mjs` (le misure dei miei tablet), `prove/sessione-ha.json`, `ha_accesso.json` e le copie di sicurezza.
+- **Non toccare mai quello che è della mia casa:** `scheda_ha/casa.config.js`, la cartella `modello_web`, i miei modelli Blender (`blender/casa_<piano>.py` e i file che includono) e le cotture, `prove/comune.mjs` (le misure dei miei tablet), `prove/sessione-ha.json`, `ha_accesso.json` e le copie di sicurezza.
 
 ### Passo 1 — Quale versione ho
 
@@ -82,6 +82,7 @@ Con il mio sì, fai una copia di sicurezza di questa cartella (uno ZIP con la da
    - **L'ho modificato, ma in punti che la novità non tocca:** unisci le due cose (per esempio con `git merge-file`) e vai avanti senza chiedermi niente. Alla fine dimmi in una frase quali mie modifiche hai ritrovato e conservato.
    - **C'è un conflitto:** fermati e chiedimi, prima di scrivere il file. È un conflitto se la novità cambia le stesse righe che ho cambiato io, oppure se io ho già una funzione simile (per esempio un mio pulsante per rivedere la giornata) o qualcosa nello stesso punto dello schermo, anche quando i file si uniscono senza errori. Spiegami in parole semplici cosa fa la mia e cosa fa la nuova, e proponimi le strade possibili: tenerle tutte e due, dicendomi come convivono, oppure tenere la mia e lasciare fuori quella novità.
    - **Non riesci ad avere l'originale:** confronta il mio file con quello nuovo e, se non sei sicuro che una differenza sia mia, chiedimelo. Non sovrascrivere mai nel dubbio.
+   - **È un file nuovo, che nella mia cartella non c'è:** copialo e basta.
    - Le cose che ho aggiunto e che nel kit non ci sono (file, funzioni, opzioni) restano dove sono.
    - **Se trovi mie modifiche e `VERSIONE_MIA` non c'è,** crealo: una riga `mia.1`, con la data e la descrizione in parole semplici di quello che hai trovato. Se c'è già, lascialo com'è e aggiungi una riga solo se per un conflitto abbiamo deciso qualcosa di nuovo.
 3. Poi esegui, **in ordine dalla versione più vecchia alla più nuova**, le azioni scritte alla voce "Da fare" delle versioni **che ho scelto** (per esempio una voce nuova in `casa.config.js` o un aiutante da creare in Home Assistant). Ognuna solo dopo avermela spiegata e con il mio sì.
@@ -115,6 +116,7 @@ Servono solo per riconoscere le mie modifiche (passo 4).
 | Versione | Kit originale |
 |---|---|
 | 1 | https://github.com/dmsmartech/casa3d/archive/34a95ef54dcbab67c19fd70bf6de4149e2fce041.zip |
+| 2 | https://github.com/dmsmartech/casa3d/archive/105e19557aa2b3687e58165bae48c75fd10fa253.zip |
 
 ### Novità
 
@@ -151,5 +153,24 @@ Ogni versione si sceglie intera e dice a cosa serve ("In breve"), le funzioni ch
   6. Entrando in una stanza, la barra racconta solo quella stanza.
   7. Solo se la mia scheda usa `stanze_da`: nella dashboard vera, anche le schede sotto la mappa mostrano lo stato di quell'ora.
   8. "Adesso" chiude il pannello e la casa torna allo stato attuale.
+
+**Versione 3 — Dettaglia la tua casa**
+- **In breve:** rendi la mappa ancora più simile alla tua casa vera, una stanza alla volta. Per esempio: in cucina oggi c'è un frigorifero qualsiasi; con qualche foto e due misure diventa il tuo, con le sue proporzioni, il suo colore e le sue maniglie.
+- **Cosa comprende:**
+  - **Guida stanza per stanza.** L'AI ti chiede da quale stanza cominciare e quanto dettaglio vuoi: solo i mobili uguali ai tuoi, oppure anche lampade, piante, dispositivi e piccoli oggetti.
+  - **Elenco delle foto e delle misure che servono.** Ti dice cosa fotografare e cosa misurare, un oggetto alla volta, e ti avvisa se una foto non va bene.
+  - **Scelta degli oggetti.** Prima di costruire vedi la lista di quello che verrà messo, e decidi tu cosa includere e cosa no.
+  - **Confronto con le tue foto.** A ogni stanza vedi la mappa accanto alla foto vera, e si va avanti solo con il tuo sì.
+  - **Cottura di una stanza sola.** Se cambi la cucina si rifà solo la luce della cucina: si risparmia tempo e le altre stanze restano come sono.
+  - **Diario.** Puoi fermarti dopo ogni stanza e riprendere anche mesi dopo da dove eri rimasto.
+- **Cosa serve:** foto e qualche misura delle stanze che vuoi dettagliare. Ogni stanza richiede tempo e consuma parte del limite di utilizzo della tua AI.
+- L'aggiornamento da solo non cambia l'aspetto della casa: il lavoro comincia quando lo chiedi tu, con il messaggio in cima a `DETTAGLI.md`.
+- **Sempre comprese:** ricuocere una stanza sola non rovina più la luce delle altre.
+- **File:** `DETTAGLI.md` (nuovo), `blender/cuoci.py`, `README.md`, `LEGGIMI.md`, `PROMPT.md`, `AGGIORNA.md`.
+- **Se non la voglio:** non c'è niente da spegnere. Basta non usare `DETTAGLI.md`.
+- **Da fare:** niente di obbligatorio. Se in passato hai già ricotto una stanza sola e ne vedi un'altra con macchie scure, proponimi di ricuocere una volta il piano intero.
+- **Da controllare:**
+  1. La casa si apre ed è identica a prima.
+  2. Alla fine chiedimi se voglio cominciare subito a dettagliare una stanza o farlo un'altra volta.
 
 ## FINE PROMPT
