@@ -4,6 +4,7 @@
 // i suoi comandi per regolare (luminosità, temperatura, posizione, volume): la scheda non ne ridisegna nessuno.
 // TV spente: un tocco le accende dall'Apple TV; accese, il tocco apre la finestra dell'Apple TV. Clima e sensori aprono la finestra nativa.
 import { crea } from "./motore3d.js";
+import { statiVivi, entitaVivi } from "./vivi.js";
 import CASA from "../casa.config.js";
 import CSS_MOTORE from "./motore.css";
 
@@ -1059,6 +1060,7 @@ class Casa3dCard extends HTMLElement {
     const s = new Set(), chiavi = new Set([...Object.keys(this._ent), ...PIANI.flatMap((p) => Object.keys((this._meta[p] || VUOTO).ent))]);
     for (const k of chiavi) { const e = this._entDi(k); if (e) s.add(e); }
     for (const e of Object.values(PORTE)) s.add(e);
+    for (const e of entitaVivi(CASA.motore || {})) s.add(e);
     for (const [, e] of SEGNALI) s.add(e);
     for (const e of Object.values(this._tv || {})) s.add(e);
     return [...s].filter((e) => typeof e === "string" && e.includes(".") && !e.startsWith("sun."));
@@ -1535,9 +1537,12 @@ class Casa3dCard extends HTMLElement {
       if (t === "camera") { luci[t + ":" + e] = 0; continue; }
       luci[t + ":" + e] = s && (t === "pianta" ? Number(s.state) < (SOGLIA_SETE[e] ?? 20) : t === "serratura" ? s.state === "unlocked" || s.state === "open" : s.state === "on") ? 1 : 0;
     }
+    // oggetti che si muovono e presenza nelle stanze (motore.vivi, motore.presenze)
+    const vv = statiVivi(CASA.motore || {}, S, { tempo: !!this._tempo, ora: this._tempo && this._tp ? this._tp.T : Date.now() }); firma += vv.firma;
+    clearTimeout(this._tPres); if (vv.tra && !vv.tempo) this._tPres = setTimeout(() => this._aggiorna(), Math.min(vv.tra, 5 * 60e3) + 200);
     if (firma === this._firma) return;
     this._firma = firma;
-    this._m.stato({ luci, colori, tende, teli, tv, giorno, porte, valori });
+    this._m.stato({ luci, colori, tende, teli, tv, giorno, porte, valori, vivi: vv.vivi, presenze: vv.presenze, tempo: vv.tempo });
   }
 }
 

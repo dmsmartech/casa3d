@@ -196,13 +196,27 @@ Ecco alcuni esempi. Quando rispondi "decidi tu", l'AI sceglie e ti dice cosa ha 
 
 Quando la casa 3D è finita, l'AI ti chiede se vuoi dettagliarla, una stanza alla volta. Scegli tu la stanza e fin dove arrivare: solo i mobili uguali ai tuoi, oppure anche lampade, piante, elettrodomestici e gli oggetti che la rendono riconoscibile. L'AI ti dice quali foto e quali misure servono, ti mostra il confronto con le tue foto e va avanti solo con il tuo sì.
 
+Può anche **muoversi** come la casa vera: il robot pulisce la stanza in cui si trova e torna alla base, il cestello della lavatrice gira, cancelli e porte scorrevoli si aprono, e dove c'è qualcuno il pavimento si illumina. Serve un dispositivo o un sensore in Home Assistant che dica cosa sta succedendo: l'AI cerca quelli adatti e ti chiede quali vuoi.
+
 Puoi fermarti dopo ogni stanza. Più dettagli chiedi, più tempo serve e più consumi il limite di utilizzo della tua AI. Per farlo in un secondo momento, apri la tua AI nella cartella del kit e incolla il messaggio che trovi in cima a [`DETTAGLI.md`](DETTAGLI.md).
+
+---
+
+## Novità
+
+**Versione 4 — La casa in movimento.** Sulla mappa si muove quello che in casa si muove davvero: il robot esce dalla base e pulisce la stanza, il cestello della lavatrice gira, cancelli e garage si aprono. Dove c'è qualcuno, il pavimento si illumina.
+
+**Versione 3 — Dettaglia la tua casa.** L'AI ti guida, una stanza alla volta, a rendere la mappa più simile alla tua casa vera, partendo dalle tue foto.
+
+**Versione 2 — Macchina del tempo.** Fai scorrere la barra della giornata e la casa 3D torna com'era a quell'ora: luci, tapparelle, porte e temperature.
+
+Hai già la tua casa 3D? Qui sotto trovi come aggiornarla: scegli tu quali novità attivare.
 
 ---
 
 ## Hai già la tua casa 3D? Aggiornala
 
-Se hai costruito la tua casa con una versione precedente del kit, non devi rifare niente: la tua casa, i tuoi mobili e la luce cotta restano come sono. Si aggiorna solo il programma della scheda. Se l'hai modificato, le tue modifiche restano: l'AI aggiunge le novità e ti chiede cosa fare solo se vanno in conflitto con qualcosa di tuo.
+Se hai costruito la tua casa con una versione precedente del kit, non devi rifare niente: la tua casa, i tuoi mobili e la luce cotta restano come sono. Si aggiorna solo il programma della scheda. Solo se vuoi dettagliare una stanza o far muovere un oggetto, per esempio il robot, l'AI rifà la luce di quella stanza. Se l'hai modificato, le tue modifiche restano: l'AI aggiunge le novità e ti chiede cosa fare solo se vanno in conflitto con qualcosa di tuo.
 
 1. **Scarica la nuova versione:** in questa pagina tocca il pulsante verde **Code**, poi **Download ZIP**. Ottieni il file `casa3d-main.zip`.
 2. **Metti lo ZIP, così com'è, nella cartella del kit che hai già usato** per costruire la tua casa.

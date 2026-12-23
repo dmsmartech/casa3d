@@ -180,10 +180,33 @@ Chiedimi se voglio che sulla mappa si muova ciò che in casa si muove davvero. C
 | Porta o finestra a battente | sensore di apertura | l'anta si apre e si chiude (`PORTE_MOBILI` nel modello e `porte` nella configurazione) |
 | Tenda, tenda da sole, telo del proiettore | `cover` | si allarga o scende (gruppi `tenda_` e `telo_`, `tende_sole`) |
 | TV | `media_player` | lo schermo si accende e la sua luce si vede nella stanza (`motore.tv`) |
+| Robot aspirapolvere o tagliaerba | `vacuum`, più la stanza o la posizione | esce dalla base, pulisce, rientra (`percorso`) |
+| Cestello di lavatrice o asciugatrice, ventilatore | sensore di stato o presa con misura dei consumi | gira mentre lavora (`gira`) |
+| Cancello o porta scorrevole | `cover` o sensore di apertura | scorre (`scorre`) |
+| Basculante, finestra a ribalta, aletta del clima | `cover`, sensore di apertura o `climate` | ruota attorno al suo bordo (`ribalta`) |
+| Persone in una stanza | sensori di presenza o movimento | il pavimento si illumina di azzurro (`motore.presenze`) |
 
 Se ti chiedo un movimento che non è in questa tabella, dimmi che questa versione del kit non lo fa: non scriverlo nel motore.
 
-Prova prima con stati finti nella pagina di prova, poi rifai le prove di fluidità **con tutte le animazioni attive insieme**.
+**Come si collega un oggetto** (`percorso`, `gira`, `scorre`, `ribalta`)
+
+1. **L'oggetto nel modello.** Deve avere la forma del mio, modellata in Blender come tutto il resto, **nella posizione di riposo**: robot sulla base, cancello chiuso, aletta chiusa. La parte che si muove è un oggetto separato da quella ferma: il cestello dalla lavatrice, il robot dalla base. Per il robot c'è già `robot_aspirapolvere("robot", ...)` in `dispositivi.py`: se il mio è diverso, chiedimi una foto e adattalo.
+2. **`OGGETTI_VIVI`** nel modello: le voci e gli esempi sono in cima a `blender/vivi.py`.
+3. **Luce:** ricuoci con `GRUPPI` la stanza dell'oggetto e il suo gruppo, per esempio `GRUPPI=soggiorno,vivo_robot`. Nel registro controlla `OGGETTO VIVO` e, per il robot, `PAVIMENTO RAGGIUNGIBILE`: dice quanti metri quadrati può pulire in ogni stanza. Se una stanza è a zero, un mobile o un muro chiude il passaggio: confrontalo con la casa vera.
+4. **`motore.vivi`** in `casa.config.js`, con la stessa chiave. Le opzioni sono spiegate nel file.
+
+**Il robot: quanto può essere fedele.** Guarda cosa comunica il mio a Home Assistant, usa il livello più alto possibile e dimmi con parole semplici quale ho:
+
+- **Posizione vera.** Un'entità ha tra gli attributi le coordinate del robot (spesso la `camera` o `image` della mappa). Servono almeno tre punti non allineati di cui conosci sia le coordinate del robot sia il posto nel disegno: la base è il primo; per gli altri chiedimi di mandare **io** il robot in due angoli riconoscibili. Se l'attributo non si aggiorna mentre il robot si muove, passa al livello sotto.
+- **Stanza vera.** Un sensore dice in quale stanza è, oppure ho degli interruttori per scegliere le stanze da pulire. La stanza è giusta, il percorso dentro è simulato: dimmelo.
+- **Solo lo stato.** Si sa che sta pulendo ma non dove: sulla mappa resta alla base. Non inventare una stanza.
+
+**Regole**
+- Non mandare comandi ai dispositivi veri: robot, cancelli, garage e climatizzatori li muovo io. Tu leggi gli stati.
+- Se una lavatrice non ha un sensore di stato ma una presa che misura i consumi, proponimi un sensore in Home Assistant che dica "in funzione" sopra una certa potenza, e crealo solo con il mio sì.
+- La presenza non richiede di ricuocere niente. Chiedimi se la voglio: chi guarda la mappa vede in quali stanze c'è gente.
+
+Prova prima con stati finti nella pagina di prova (`node prove/prova_vivi.mjs`, su ogni mio tablet: deve finire con `ESITO: OK`), poi rifai le prove di fluidità **con tutte le animazioni attive insieme**.
 
 ### Passo 9 — Chiusura della stanza
 

@@ -8,6 +8,7 @@ MODELLO = os.environ.get("MODELLO", "esempio_casa.py"); PIANO_N = os.environ.get
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), MODELLO)).read()
 exec(_src[:_src.index("# FINE_MODELLO")] if "# FINE_MODELLO" in _src else _src[:_src.index('punta(float(os.environ.get("CX"')])
 import bpy, mathutils, numpy as np
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vivi.py")).read())  # oggetti che si muovono (OGGETTI_VIVI nel modello)
 if "controlla_varchi" in globals(): controlla_varchi()  # avvisa se qualcosa sta nel vano di una porta
 
 RES = int(os.environ.get("RES", "2048")); RESL = int(os.environ.get("RESL", "1024"))
@@ -30,7 +31,7 @@ bpy.ops.object.convert(target="MESH")
 import bmesh as _bm2
 _dg = bpy.context.evaluated_depsgraph_get(); _tolte = 0
 for o in [o for o in bpy.data.objects if o.type == "MESH"]:
-    if any(s.material and s.material.name.split(".")[0] in ("vetro", "rack_vetro") for s in o.material_slots): continue
+    if vivo_di(o.name) or any(s.material and s.material.name.split(".")[0] in ("vetro", "rack_vetro") for s in o.material_slots): continue
     mw = o.matrix_world; nm = mw.to_3x3().inverted().transposed()
     bm = _bm2.new(); bm.from_mesh(o.data); via = []
     for f in bm.faces:
@@ -38,7 +39,7 @@ for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         c = mw @ f.calc_center_median(); n = (nm @ f.normal).normalized()
         ok, loc, nor, idx, ob, _m = scn.ray_cast(_dg, c + n * 0.0005, n, distance=0.006)
         # tolgo solo la faccia più piccola delle due che si toccano (la testa del muro, non la parete grande)
-        if ok and ob is not None and ob.name != o.name and nor.dot(n) < -0.9:
+        if ok and ob is not None and ob.name != o.name and nor.dot(n) < -0.9 and not vivo_di(ob.name):
             try: a_altra = ob.evaluated_get(_dg).data.polygons[idx].area * (ob.matrix_world.to_3x3().determinant() ** (2 / 3))
             except Exception: a_altra = 0
             if a_altra >= f.calc_area() * 0.98: via.append(f)
@@ -86,6 +87,7 @@ def centro(o):
     return c
 def gruppo(o):
     n = o.name.split(".")[0]
+    if vivo_di(n): return "vivo_" + vivo_di(n)  # oggetti che si muovono: un gruppo ciascuno
     # tende interne (tenda_1, tenda_2...) e teli del proiettore: gruppi a parte, animati nella pagina
     if n.startswith("tenda_") or n.startswith("telo_"): return n
     # porte mobili (PORTE_MOBILI nel modello): anta e maniglia a parte, così la pagina la apre/chiude col sensore
@@ -121,6 +123,9 @@ def bbox3(objs):
     lo = [min(p[i] for p in pts) for i in range(3)]; hi = [max(p[i] for p in pts) for i in range(3)]
     return [round(lo[0], 3), round(lo[2], 3), round(-hi[1], 3), round(hi[0], 3), round(hi[2], 3), round(-lo[1], 3)]
 meta = {"ent": {}, "stanze": {}, "gruppi": {}}
+if VIVI:
+    meta["vivi"] = meta_vivi(G); _lib = pavimento_libero()
+    if _lib: meta["pavimento_libero"] = _lib
 # porte mobili. Cardine e angolo per chiuderle (coordinate three.js: x, z, -y; rotazione attorno all'asse verticale).
 # Il cardine è l'estremo dell'anta più vicino al centro del vano; chiusa, l'anta va dal cardine verso il centro del vano.
 meta["porte"] = {}
@@ -177,7 +182,7 @@ for k, objs in G.items():
     u = bpy.context.view_layer.objects.active; u.name = "G_" + k; UNITI[k] = u
     if k.startswith("vetro"): continue  # vetro e vetri a parte (es. vetro_scala): niente mappa di luce
     me = u.data
-    if k not in SOPP:
+    if k not in SOPP and not k.startswith("vivo_"):
         # facce rivolte verso il basso: dall'alto non si vedono mai, liberano spazio nella texture
         import bmesh as _bm
         bm = _bm.new(); bm.from_mesh(me)
@@ -305,9 +310,10 @@ scn.render.bake.margin = 16
 scn.render.bake.margin_type = "EXTEND"
 scn.render.bake.use_clear = True
 def lamp_gruppi(stanza):
-    if "VICINI" in globals(): return VICINI.get(stanza, [stanza])
+    _viv = ["vivo_" + v for v in VIVI if VIVI[v]["stanza"] == stanza and not vivo_percorso("vivo_" + v)]
+    if "VICINI" in globals(): return VICINI.get(stanza, [stanza]) + _viv
     # senza VICINI: la lampada illumina la sua stanza e le tende che ci stanno dentro
-    return [stanza] + [t for t in G if t.startswith("tenda_") and meta["ent"].get("tenda:" + t, {}).get("stanza") == stanza]
+    return [stanza] + [t for t in G if t.startswith("tenda_") and meta["ent"].get("tenda:" + t, {}).get("stanza") == stanza] + _viv
 def srgb(x):
     return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(np.clip(x, 0.0031308, None), 1 / 2.4) - 0.055)
 # imbottiti tondi: sposta l'origine delle ombre per evitare il "terminatore" a scalini sulle superfici lisce
@@ -316,6 +322,9 @@ for _u in UNITI.values():
         if hasattr(_u, _a): setattr(_u, _a, _v)
 def cuoci(k, nome, res, samp):
     u = UNITI[k]
+    # chi si sposta non si vede mentre si cuoce il resto (niente ombra fissa dove stava); robot e aperture esterne si cuociono
+    # da soli: la loro luce non deve dipendere dal punto in cui erano a riposo
+    for _g, _o in UNITI.items(): _o.hide_render = _g != k and (vivo_via(_g) or vivo_solo(k))
     img = bpy.data.images.new(f"{k}_{nome}", res, res, float_buffer=True)
     for s in u.material_slots:
         m = s.material
@@ -350,11 +359,11 @@ def cuoci(k, nome, res, samp):
 # (pranzo) e sul confine tra i due pavimenti si vedeva uno stacco (parquet più sfocato e più chiaro da un lato).
 # RES resta la misura di riferimento (gruppo di superficie "media"); DENSITA_UNIFORME=0 torna al comportamento vecchio.
 RES_G = {}
-_norm = sorted(a for k, a in AREA.items() if k in UNITI and not k.startswith("vetro") and not k.startswith(("tenda_", "telo_")))
+_norm = sorted(a for k, a in AREA.items() if k in UNITI and not k.startswith("vetro") and not k.startswith(("tenda_", "telo_", "vivo_")))
 _rif = float(os.environ.get("AREA_RIF", "0")) or (_norm[len(_norm) // 2] if _norm else 1.0)
 for k, a in AREA.items():
     f = math.sqrt(a / _rif) if os.environ.get("DENSITA_UNIFORME", "1") != "0" else 1.0
-    if k.startswith(("tenda_", "telo_")): f = min(f, 1.0)
+    if k.startswith(("tenda_", "telo_", "vivo_")): f = min(f, 1.0)
     RES_G[k] = max(0.125, min(float(os.environ.get("RES_MAX", "2.5")), f))
 print("MISURE MAPPE", {k: int(RES * f) // 64 * 64 for k, f in RES_G.items()}, flush=True)
 _px = lambda k, r: max(256, int(r * RES_G.get(k, 1.0)) // 64 * 64, (globals().get("RES_MIN") or {}).get(k, 0))

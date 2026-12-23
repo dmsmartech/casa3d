@@ -96,6 +96,19 @@ export default {
     // striscia, barra, applique, arco, abatjour, scrivania, sfera, candela, edison, colonna, esagoni, ciambella, armadio,
     // sottopensile, portatile, sale, tv, clima, fuoco, presa, tenda...
     icone: { tv: "tv" },
+    // oggetti che si muovono come quelli veri. La chiave è quella di OGGETTI_VIVI nel modello (blender/vivi.py). Vuoto = niente si muove.
+    //   robot:    { entita: "vacuum.nome",                                      // senza altro: resta alla base
+    //               stanza_sensore: "sensor.stanza_attuale", stanze: { "Salotto": "soggiorno" },   // valore del sensore -> stanza del modello
+    //               stanze_scelte: { "input_boolean.pulisci_cucina": "cucina" },                   // in alternativa: la stanza scelta da te
+    //               posizione: { entita: "camera.mappa", x: "vacuum_position.x", y: "vacuum_position.y", angolo: "vacuum_position.a",
+    //                            punti: [[x, y, X, Z], ...] },   // almeno 3 punti: coordinate del robot -> metri del disegno (x, y verso sud)
+    //               velocita: 0.3, scia: true },
+    //   cestello: { entita: "sensor.stato_lavatrice", velocita: 6, alterna: true },   // gira; alterna = un po' di qua e un po' di là
+    //   cancello: { entita: "cover.cancello", secondi: 3, inverti: false },           // scorre o si ribalta: cover, sensore di apertura o clima
+    vivi: {},
+    // stanze che si illuminano di azzurro quando c'è qualcuno: { soggiorno: ["binary_sensor.movimento_soggiorno"] }
+    presenze: {},
+    presenze_tieni_s: 90,             // secondi in cui resta accesa dopo l'ultimo rilevamento
   },
   nomi_piani: { terra: { nome: "Piano terra", arrivo: "al piano terra" } },
 };

@@ -251,6 +251,17 @@ Il pulsante con l'orologio, accanto ad Auto/Giorno/Sera, apre una barra con la g
 - **Nel passato non parte nessun comando**, né dalla mappa né dalle schede sotto: si guarda e basta. "Adesso" torna allo stato attuale.
 - È accesa di serie. Per toglierla: `macchina_tempo: false` nella scheda.
 
+## Oggetti che si muovono e presenza
+
+Tutto è in due file: `blender/vivi.py` (cottura) e `scheda_ha/src/vivi.js` (mappa). Si accende con `OGGETTI_VIVI` nel modello e `motore.vivi` e `motore.presenze` in `casa.config.js`; senza, non cambia niente. La procedura guidata è al passo 8 di `DETTAGLI.md`.
+
+- **Movimenti:** `percorso` (robot), `gira`, `scorre`, `ribalta`. Ogni oggetto è un gruppo di cottura suo (`vivo_<chiave>`), quindi non costa niente alle altre stanze.
+- **Ombre:** chi si sposta non lascia ombra cotta, altrimenti resterebbe nel punto di riposo. Robot e aperture esterne si cuociono da soli; sulla mappa il robot prende luce dalle lampade accese nella stanza in cui si trova.
+- **Pavimento libero:** la cottura calcola dove può passare il robot, a celle di 10 cm, contando muri e mobili fino a 10 cm da terra. Vale per stanze di qualsiasi forma. Le porte per lui sono sempre aperte.
+- **Posizione vera:** da almeno tre punti si ricava la trasformazione tra la mappa del robot e il disegno, anche se è ruotata o specchiata. Se il dato è fermo da più di due minuti si torna al percorso simulato nella stanza.
+- **Se un dispositivo non risponde:** cancelli, cestelli e alette tornano a riposo; il robot aspetta due minuti e poi rientra alla base.
+- **Fluidità:** si ridisegna solo se qualcosa si muove ed è inquadrato, al massimo 25 volte al secondo. Con "riduci movimento" attivo gli oggetti cambiano posizione senza animazione.
+
 ## Comandi
 
 - Tocco su un'icona = accendi/spegni (luci, prese, casse, tende, purificatori, robot), con risposta immediata.
@@ -268,6 +279,7 @@ Da lanciare **una alla volta** (misurano la fluidità), con la pagina di prova s
 | `node prova_stessa_vista.mjs` | nessuna animazione inutile toccando la vista in cui si è già |
 | `node prova_trascina.mjs` | la casa non gira senza tasto premuto |
 | `node prova_etichette.mjs` | i nomi delle stanze non si sovrappongono e non saltano |
+| `node prova_vivi.mjs ipad11` | oggetti in movimento e presenza con dispositivi finti: partono, si fermano, il robot non attraversa muri e mobili |
 | `node prova_segnali.mjs` | ogni icona fa quello che deve: luci e prese si accendono col tocco, tapparelle si aprono, il robot parte e torna alla base, tutto il resto apre la finestra di Home Assistant (serrature, cancelli e allarmi non si toccano mai) |
 
 Le misure dei tablet stanno in `prove/comune.mjs` (aggiungi lì i tuoi). Per un'altra pagina: `PAGINA=http://127.0.0.1:8768/prova.html node prova_kit.mjs ipad11`. La prova iPad si fa sempre anche dopo la cottura definitiva.

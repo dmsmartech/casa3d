@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { creaVivi } from "./vivi.js";
 // correzione colore dopo AgX (che da solo è spento): un po' più di saturazione e ombre più profonde, come il look "Punchy" di Blender.
 // ?grado=0 la toglie (per confrontare)
 const GRADO = (typeof location !== "undefined" && /[?&]grado=([\d.]+)/.exec(location.search)) ? parseFloat(/[?&]grado=([\d.]+)/.exec(location.search)[1]) : 1;
@@ -544,10 +545,23 @@ export async function crea(opts) {
         teli[k] = { mesh: o, pos: 0 }; gruppi[F.chiave + k] = { mat: o.material, lamp: [], uni, mesh: o, piano: F.nome }; return;
       }
       if (k.startsWith("tenda_")) { faiTenda(o, k, F.chiave + k); gruppi[F.chiave + k].piano = F.nome; return; }
-      const m = materiale(k, g, F); o.material = m.mat; gruppi[F.chiave + k] = { ...m, mesh: o, piano: F.nome };
+      const m = materiale(k, g, F);
+      // robot e simili: cambiano stanza, quindi la loro luce segue il posto in cui si trovano (vivi.js)
+      const vm = k.startsWith("vivo_") && (F.meta.vivi || {})[k.slice(5)];
+      if (vm && vm.movimento === "percorso") { const r = vivi.materialeRobot(m.uni); o.material = r.mat; o.userData.uni = r.uni; gruppi[F.chiave + k] = { ...r, lamp: [], strati: g.strati, mesh: o, piano: F.nome, vivo: k.slice(5) }; return; }
+      o.material = m.mat; gruppi[F.chiave + k] = { ...m, mesh: o, piano: F.nome };
     });
   }
+  // oggetti che si muovono e presenza nelle stanze (motore.vivi, motore.presenze): tutto in vivi.js
+  const vistoV = new THREE.Vector3();
+  const vivi = creaVivi({ THREE, C, sporca: () => { sporco = true; },
+    siVede: (F, p, r) => { if (!F.scena.visible || document.visibilityState === "hidden") return false; if (!strati && F.nome !== pianoOra && pianoSotto(pianoOra) !== F.nome) return false;
+      vistoV.copy(p).applyMatrix4(camera.matrixWorldInverse); if (vistoV.z > r) return false; const d = Math.max(0.5, -vistoV.z), k = r / d * 3; vistoV.applyMatrix4(camera.projectionMatrix); return Math.abs(vistoV.x) < 1.05 + k && Math.abs(vistoV.y) < 1.05 + k; },
+    // l'icona (se il robot è tra i "segnali") lo segue quando è fuori dalla base
+    sposta: (e, box, stanza, cambia) => { const m = meta.ent[e]; if (!m) return; if (!m.box0) { m.box0 = m.box; m.stanza0 = m.stanza; } m.box = box || m.box0; m.stanza = box ? stanza : m.stanza0;
+      const p = punto(e); for (const q of punti) if (q.e === e && p) q.p = p; if (cambia) rifaiEtichette(); } });
   PB.scena = casa; vestiPiano(PB, casa);
+  vivi.registra(PB);
   // gruppo che sfuma entrando in una stanza (es. il soppalco sopra il soggiorno): { gruppo, in, opacita }
   const SFUMA = C.sfuma || null, sopp = SFUMA ? gruppi[SFUMA.gruppo] : null;
 
@@ -711,7 +725,7 @@ export async function crea(opts) {
       segna(n + " modello pronto", performance.now() - t0);
       F.scena = g.scene; F.scena.visible = false; scene.add(F.scena);
       vestiPiano(F, F.scena);
-      registraPorte(F.scena, mF);
+      registraPorte(F.scena, mF); vivi.registra(F);
       const pav = Object.values(mF.stanze)[0].box[1];
       // vista "Casa" di questo piano: la STESSA del piano base (lato, inclinazione, zoom), solo all'altezza del suo pavimento
       viste[vistaCasa(n)] = { ...viste.casa, t: viste.casa.t.clone().add(new THREE.Vector3(0, pav - Object.values(meta.stanze)[0].box[1], 0)) };
@@ -974,6 +988,7 @@ export async function crea(opts) {
   const ultimoLivello = {};
   function ottimista(e, acceso) { ott[e] = { v: acceso, t: performance.now() }; stato({}); }
   function stato(s) {
+    if (s.vivi) vivi.stato(s);
     if (s.porte) for (const [k, v] of Object.entries(s.porte)) { if (porte[k]) { porte[k].t = v; porte[k].fatto = false; } else porte[k] = { t: v }; }
     if (s.luci) { Object.assign(livelli, s.luci); for (const [e, v] of Object.entries(s.luci)) if (v > 0) ultimoLivello[e] = v; }
     for (const [e, o] of Object.entries(ott)) {
@@ -1265,7 +1280,7 @@ export async function crea(opts) {
     if (Math.abs(FOC.fL.value - fLt) > 0.002) { FOC.fL.value += (fLt - FOC.fL.value) * Math.min(1, dt * 4); sporco = true; }
     for (const [k, g] of Object.entries(gruppi)) {
       g.uni.giorno.value = giornoV;
-      const st = g.tenda ? stanzaTenda(g.tenda) || k : k.slice((PIANO[g.piano || BASE] || PB).chiave.length);
+      const st = g.tenda ? stanzaTenda(g.tenda) || k : g.vivo ? (vivi.di(g.vivo) || {}).stanza : k.slice((PIANO[g.piano || BASE] || PB).chiave.length);
       // entrando in una stanza le altre si attenuano: C.attenua_stanze 0 = per niente, 1 = molto (scure e quasi grigie, il vecchio
       // comportamento). Di serie 1: la stanza scelta risalta, le altre restano in secondo piano.
       // i materiali cotti si scuriscono per posizione (FOC); gli altri (tende, schermi...) seguono la loro stanza
@@ -1292,6 +1307,7 @@ export async function crea(opts) {
       if (Math.abs(t.mesh.scale[t.asse] - sx) > 0.002) { t.mesh.scale[t.asse] += (sx - t.mesh.scale[t.asse]) * Math.min(1, dt * 5); sporco = true; }
     }
     muoviPorte(dt);
+    vivi.anima(now, dt, { giorno: giornoV, livelliStanza: (st) => { let l = 0; for (const [e, m] of Object.entries(meta.ent)) if (m.strati !== false && m.luci && m.stanza === st) l += livelli[e] || 0; return l; } });
     animaTv(now, dt);
     if (sporco) { posizionaEtichette(w, h); // su iPad niente riflesso: disegnarlo obbliga la scheda grafica a preparare una seconda copia di tutti i programmi (12 s di blocco)
       if (!SU_TOUCH) specchio(w, h); else RIF.rOn.value = 0; const tr = performance.now(); if (strati) disegnaStrati(); else renderer.render(scene, camera); const dr = performance.now() - tr; if (dr > 120) segna("disegno", dr); sporco = false; }
@@ -1377,5 +1393,5 @@ export async function crea(opts) {
   const pronta = () => { const g = giornoT >= 0.999, n = giornoT <= 0.001;
     if (!(g && PRIMO === "giorno") && !(n && PRIMO === "sera")) ALTRA.splice(0).forEach((f) => f());
     return Promise.all(g ? PG.slice() : n ? PS.slice() : TUTTE.slice()); };
-  return { el, vai, pronta, stato, ottimista, occupato, quandoLibero, segna, distruggi, _traccia: () => traccia.map((x) => [Math.round(x[0]), x[1], x[2]]), preparaSopra, scalda, aggiungi, _scene: scene, _r: renderer, _cam: camera, _volo: () => volo, _dbg: () => ({ giornoT, giornoV, pianoOra, sopraVis: PIANI.length > 1 && !!scenaPiano(PIANI[1]) && scenaPiano(PIANI[1]).visible, casaVis: casa.visible, sporco, piani: PIANI.map((n) => [n, !!scenaPiano(n), scenaPiano(n) ? scenaPiano(n).visible : null]) }), gira: (d) => { const p = posa(); volo = { da: p, a: { ...p, t: p.t.clone(), theta: p.theta + d }, t0: performance.now() }; } };
+  return { el, vai, pronta, stato, ottimista, occupato, quandoLibero, segna, distruggi, _traccia: () => traccia.map((x) => [Math.round(x[0]), x[1], x[2]]), preparaSopra, scalda, aggiungi, _vivi: vivi, _scene: scene, _r: renderer, _cam: camera, _volo: () => volo, _dbg: () => ({ giornoT, giornoV, pianoOra, sopraVis: PIANI.length > 1 && !!scenaPiano(PIANI[1]) && scenaPiano(PIANI[1]).visible, casaVis: casa.visible, sporco, piani: PIANI.map((n) => [n, !!scenaPiano(n), scenaPiano(n) ? scenaPiano(n).visible : null]) }), gira: (d) => { const p = posa(); volo = { da: p, a: { ...p, t: p.t.clone(), theta: p.theta + d }, t0: performance.now() }; } };
 }

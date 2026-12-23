@@ -117,6 +117,7 @@ Servono solo per riconoscere le mie modifiche (passo 4).
 |---|---|
 | 1 | https://github.com/dmsmartech/casa3d/archive/34a95ef54dcbab67c19fd70bf6de4149e2fce041.zip |
 | 2 | https://github.com/dmsmartech/casa3d/archive/105e19557aa2b3687e58165bae48c75fd10fa253.zip |
+| 3 | https://github.com/dmsmartech/casa3d/archive/db7e62e4a670c4b42d1abed77aaab54e657af88a.zip |
 
 ### Novità
 
@@ -172,5 +173,26 @@ Ogni versione si sceglie intera e dice a cosa serve ("In breve"), le funzioni ch
 - **Da controllare:**
   1. La casa si apre ed è identica a prima.
   2. Alla fine chiedimi se voglio cominciare subito a dettagliare una stanza o farlo un'altra volta.
+
+**Versione 4 — La casa in movimento**
+- **In breve:** sulla mappa si muove quello che in casa si muove davvero. Per esempio: il robot parte dalla sua base, pulisce la stanza in cui si trova girando intorno ai mobili e poi torna a ricaricarsi.
+- **Cosa comprende:**
+  - **Robot aspirapolvere.** Esce dalla base, va nella stanza che sta pulendo passando dalle porte, la percorre a righe evitando muri e mobili e alla fine rientra. La sua icona lo segue.
+  - **Posizione vera del robot.** Se il tuo robot comunica a Home Assistant dove si trova, sulla mappa lo vedi nel punto esatto. Se comunica solo la stanza, la stanza è quella vera e il percorso dentro è simulato.
+  - **Scia del robot.** Il pavimento appena pulito resta un po' più chiaro e torna normale dopo qualche minuto: vedi dove è già passato.
+  - **Lavatrice e asciugatrice.** Il cestello gira mentre lavorano e si ferma quando finiscono. Vale anche per un ventilatore.
+  - **Cancello scorrevole, porta scorrevole e basculante del garage.** Si aprono e si chiudono come quelli veri; se Home Assistant conosce la percentuale di apertura, si fermano a quel punto.
+  - **Aletta del climatizzatore.** Si apre quando il climatizzatore è acceso e si chiude quando è spento.
+  - **Presenza nelle stanze.** Dove un sensore rileva qualcuno il pavimento si illumina di azzurro, e si spegne poco dopo che la stanza è vuota.
+  - **Macchina del tempo.** Se hai la versione 2, rivedendo una giornata rivedi anche questi movimenti: robot nella stanza giusta, cancello aperto o chiuso, stanze occupate.
+- **Cosa serve:** per ogni movimento, un dispositivo o un sensore in Home Assistant che dica cosa sta succedendo. Gli oggetti devono essere nel modello della casa, e per ogni oggetto nuovo va rifatta la luce della sua stanza.
+- Muovono solo l'immagine: aprire il cancello vero o far partire il robot vero resta un tuo comando.
+- **File:** `blender/vivi.py` (nuovo), `blender/cuoci.py`, `scheda_ha/src/vivi.js` (nuovo), `scheda_ha/src/motore3d.js`, `scheda_ha/src/casa3d-full.js`, `prove/prova_vivi.mjs` (nuovo), `DETTAGLI.md`, `README.md`, `LEGGIMI.md`, `AGGIORNA.md`.
+- **Se non la voglio:** non c'è niente da spegnere. Senza `vivi` e `presenze` nella sezione `motore` di `casa.config.js` non si muove e non si illumina niente.
+- **Da fare:** copia nella sezione `motore` del mio `casa.config.js` le voci `vivi`, `presenze` e `presenze_tieni_s`, vuote e con i loro commenti, dal `casa.config.js` che era nello ZIP: il resto del mio file non si tocca. Poi segui il passo 8 di `DETTAGLI.md`: cerchi i miei dispositivi adatti, mi chiedi quali voglio e li colleghi uno alla volta. La presenza nelle stanze non richiede di rifare la luce: basta la configurazione.
+- **Da controllare:**
+  1. La casa si apre come prima e gli oggetti sono fermi se i dispositivi veri sono fermi.
+  2. `node prove/prova_vivi.mjs` finisce con `ESITO: OK` nella pagina di prova, con dispositivi finti.
+  3. Sulla dashboard vera, per ogni oggetto collegato: quando il dispositivo si muove davvero, si muove anche sulla mappa. Robot, cancelli e garage li faccio partire io: tu non mandare comandi.
 
 ## FINE PROMPT
