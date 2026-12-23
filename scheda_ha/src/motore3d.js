@@ -954,6 +954,7 @@ export async function crea(opts) {
       porte[k] = { mesh: o, base: o.matrix.clone(), p: new THREE.Vector3(...p.cardine), ang: p.angolo, a: 1, t: porte[k] ? porte[k].t : 1 };
     }
   }
+  registraPorte(casa, meta); // le porte del piano base (quelle degli altri piani si registrano quando il piano è pronto)
   const _mP = new THREE.Matrix4(), _mR = new THREE.Matrix4(), _mN = new THREE.Matrix4();
   function muoviPorte(dt) {
     for (const d of Object.values(porte)) {
@@ -1038,7 +1039,13 @@ export async function crea(opts) {
   const stanzeDi = (n) => ((PIANO[n] && PIANO[n].meta) || {}).stanze || {};
   const areaStanza = (k) => { const st = stanzeDi(PIANO_STANZA[k] || BASE)[k]; if (!st || !st.box) return 0; const b = st.box; return Math.abs((b[3] - b[0]) * (b[5] - b[2])); };
   function rifaiEtichette() {
-    etichette.innerHTML = ""; punti = [];
+    // vista casa: quando cambia solo cosa è acceso, le etichette che restano non vengono ricreate (tengono posto e stato,
+    // cambia solo il numero). Ricrearle tutte a ogni accensione le faceva tremolare scorrendo la macchina del tempo
+    const vecchi = new Map(); if (!focus) for (const q of punti) if (q.chiave) vecchi.set(q.chiave, q);
+    const tenuti = new Set();
+    const riusa = (chiave, html) => { const q = vecchi.get(chiave); if (!q) return null; if (html != null && q.html !== html) { q.d.innerHTML = html; q.html = html; q.lw = null; } tenuti.add(q.d); return q; };
+    for (const d of [...etichette.children]) if (![...vecchi.values()].some((q) => q.d === d)) d.remove();
+    punti = [];
     // C.visibili_da_sopra = { chiave: stanza_di_sopra }: oggetti del piano terra che si vedono e si comandano anche dal piano
     // di sopra (es. i LED della scala visti attraverso il vuoto), con l'icona nella stanza indicata
     const DS = C.visibili_da_sopra || {};
@@ -1052,19 +1059,24 @@ export async function crea(opts) {
       // il telo del proiettore si muove da solo col proiettore: niente icona né conteggio
       for (const [e, m] of Object.entries(meta.ent)) if (pianoEnt(m, e) && attivo(e) && !e.startsWith("telo:")) { const st = stanzaEnt(e, m); attivi[st] = (attivi[st] || 0) + 1; }
       for (const k of elenco) {
+        const html = `<span>${(opts.nomiStanze || {})[k] || k}</span>` + (attivi[k] ? `<b>${attivi[k]}</b>` : "");
+        const q = riusa("s:" + k, html); if (q) { q.p = puntoStanza(k); q.area = areaStanza(k); punti.push(q); continue; }
         const d = document.createElement("button"); d.className = "tre-stanza";
-        d.innerHTML = `<span>${(opts.nomiStanze || {})[k] || k}</span>` + (attivi[k] ? `<b>${attivi[k]}</b>` : "");
+        d.innerHTML = html;
         d.addEventListener("click", (ev) => { ev.stopPropagation(); opts.stanza && opts.stanza(k); });
-        const v = puntoStanza(k); etichette.append(d); punti.push({ d, p: v, area: areaStanza(k) });
+        const v = puntoStanza(k); etichette.append(d); punti.push({ d, p: v, area: areaStanza(k), chiave: "s:" + k, html });
       }
       // vista casa pulita: icone solo per ciò che è acceso; il resto si tocca direttamente sull'oggetto 3D
       for (const [e, m] of Object.entries(meta.ent)) {
         if (!pianoEnt(m, e) || !attivo(e) || e.startsWith("telo:")) continue;
         const p = punto(e); if (!p) continue;
-        const d = chip(e, m, true); etichette.append(d); punti.push({ d, p, e });
+        const q = riusa("e:" + e); if (q) { q.p = p; punti.push(q); continue; }
+        const d = chip(e, m, true); etichette.append(d); punti.push({ d, p, e, chiave: "e:" + e });
       }
+      for (const q of vecchi.values()) if (!tenuti.has(q.d)) q.d.remove();
       stato({}); return;
     }
+    etichette.innerHTML = "";
     const vicine = [focus, ...UNITE.filter((g) => g.includes(focus)).flat().filter((x) => x !== focus)];
     const stanzePiano = Object.keys(stanzeDi(pianoOra));
     for (const k of stanzePiano) {

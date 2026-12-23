@@ -103,7 +103,8 @@ Fammi queste domande **una alla volta**, con le scelte pronte. Ogni risposta fin
 4. **TV.** "La TV si accende direttamente, tramite un box (es. Apple TV, che la sveglia via HDMI) o non la vuoi sulla piantina?" Il box va in `sorgenti_tv` solo se ce l'ho.
 5. **Musica.** "Vuoi il pulsante ♫ Musica sulla piantina?" Compare solo se esiste una vista `musica` nella dashboard; se non ho un impianto audio, niente pulsante.
 6. **Icone.** L'icona di una lampada si sceglie dal suo nome (piantana, faretti, LED, sospensione, abat-jour, applique…). Se una non mi convince, la forzi con `motore.icone`.
-7. Ricordami che i comportamenti tra dispositivi (telo che scende col proiettore, luci che si abbassano durante un film) si fanno con le automazioni di Home Assistant, non con la piantina.
+7. **Storico.** La macchina del tempo (il pulsante con l'orologio) legge lo storico di Home Assistant. Controlla che sia attivo: tra i componenti caricati ci deve essere `history`. Se è spento, dimmi che quella funzione non andrà finché non lo attivo e, se voglio, guidami: i passaggi sono in `AGGIORNA.md`, versione 2, voce "Da fare".
+8. Ricordami che i comportamenti tra dispositivi (telo che scende col proiettore, luci che si abbassano durante un film) si fanno con le automazioni di Home Assistant, non con la piantina.
 
 ### FASE 4 — Modello Blender
 
@@ -148,7 +149,8 @@ Ricostruisci, passa tutte le prove su ogni mio tablet e mostrami il risultato.
 ### FASE 9 — Manutenzione
 
 - Dopo qualche ora d'uso leggi il registro di Home Assistant (logger `casa3d_card`, voci "fotogramma lento" con la loro traccia) e correggi quello che risulta, misurando. Niente ipotesi.
-- Tieni un file di note con le versioni e le modifiche.
+- **Numerazione.** `VERSIONE` è quella del kit originale: non cambiarla mai per una modifica mia. Se ti chiedo di cambiare il kit (scheda, motore, prove, attrezzi di Blender), numera la modifica nel file `VERSIONE_MIA`: `mia.1`, `mia.2`… una riga ciascuna, la più recente in cima, con data e descrizione. I dati della mia casa non si numerano lì.
+- Per passare a una nuova versione del kit si usano le istruzioni di `AGGIORNA.md`: non rifare la casa.
 
 **Obiettivo:** la mia casa riconoscibile al primo sguardo, un'interfaccia curata come un impianto professionale, tutto locale e affidabile, e su tablet si gira con un dito senza un solo blocco.
 

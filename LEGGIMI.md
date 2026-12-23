@@ -214,6 +214,29 @@ Ogni voce è spiegata nei commenti del file. Le principali:
 
 Molte impostazioni della vista (rotazione, altezza delle etichette, larghezza delle tende, colore delle selezioni, barra in basso sul telefono) si regolano anche dall'editor della scheda in Home Assistant; un campo vuoto usa il valore del file.
 
+## Versioni: quella del kit e la tua
+
+- `VERSIONE` è il numero del kit originale (1, 2, 3…). Cambia solo installando una nuova versione con `AGGIORNA.md`.
+- `VERSIONE_MIA` è la numerazione di chi modifica il kit per conto suo: `mia.1`, `mia.2`… Una riga per ogni modifica, la più recente in cima, con data e descrizione. Nel kit originale questo file non c'è.
+
+```text
+mia.2 — 2026-12-20 — pulsante "Tutto spento" accanto a Auto/Giorno/Sera
+mia.1 — 2026-12-16 — nomi delle stanze più grandi
+```
+
+Così si capisce sempre cosa c'è nella cartella, per esempio "kit 2, mia.3", e un aggiornamento del kit non si confonde con le tue modifiche. I dati della casa (`casa.config.js`, modello, luce cotta) non sono modifiche al kit e non si numerano.
+
+## Macchina del tempo
+
+Il pulsante con l'orologio, accanto ad Auto/Giorno/Sera, apre una barra con la giornata. Scorrendola, la casa torna allo stato di quell'ora: la scheda legge lo storico di Home Assistant (`history/history_during_period`, la stessa richiesta della pagina Cronologia) e lo mostra al posto dello stato attuale.
+
+- **Dove arriva.** Fin dove arriva lo storico di Home Assistant: di serie 10 giorni (`purge_keep_days` del `recorder`). Il calendario mostra solo i giorni disponibili.
+- **Serve lo storico attivo.** Di serie lo è, con `default_config:`. Chi ha tolto quella riga deve aggiungere `history:` in `configuration.yaml` e riavviare Home Assistant: si vede quello che succede da quel momento in poi. Se è spento, toccando l'orologio compare un avviso con questi passaggi. I dispositivi esclusi da `recorder:` non hanno un passato da mostrare.
+- **Dentro una stanza o un piano** la barra racconta solo quella stanza o quel piano; toccando un dispositivo, solo quel dispositivo, con il riassunto della giornata (per esempio "3 accensioni · 2 h 10 min in tutto").
+- **Le schede sotto la mappa** (con `stanze_da`) mostrano anch'esse lo stato di quell'ora.
+- **Nel passato non parte nessun comando**, né dalla mappa né dalle schede sotto: si guarda e basta. "Adesso" torna allo stato attuale.
+- È accesa di serie. Per toglierla: `macchina_tempo: false` nella scheda.
+
 ## Comandi
 
 - Tocco su un'icona = accendi/spegni (luci, prese, casse, tende, purificatori, robot), con risposta immediata.

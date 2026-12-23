@@ -59,7 +59,14 @@ for (const e of Object.values(CASA.entita || {}).filter((x) => x.startsWith("cov
 const log = (t) => { const d = document.getElementById("log"); d.textContent = t + "\n" + d.textContent.slice(0, 600); console.log("[prova]", t); };
 const card = document.getElementById("c");
 // le schede di HA non esistono fuori da HA: al loro posto un riquadro con la configurazione
-window.loadCardHelpers = async () => ({ createCardElement: (c) => { const d = document.createElement("div"); d.style.cssText = "padding:12px;border:1px solid #333;border-radius:12px;background:#1c1f24;font:12px monospace;white-space:pre-wrap"; d.textContent = "SCHEDA HA: " + JSON.stringify(c).slice(0, 160); return d; } });
+window.loadCardHelpers = async () => ({ createCardElement: (c) => {
+  // scheda "tile" finta: nome e stato dell'entità, un tocco accende/spegne come in HA (per provare che nel passato non parta niente)
+  const d = document.createElement("div"); d.className = "finta"; d.style.cssText = "padding:12px 14px;border:1px solid #333;border-radius:12px;background:#1c1f24;font:13px -apple-system,sans-serif;color:#eee;cursor:pointer";
+  if (c.type === "heading") { d.style.cssText = "font:600 13px -apple-system,sans-serif;color:#999;padding:6px 2px"; d.textContent = c.heading || ""; return d; }
+  const e = c.entity; d.dataset.e = e || "";
+  Object.defineProperty(d, "hass", { set(h) { this._h = h; const s = e && h.states[e]; this.innerHTML = `<b style="display:block">${(s && s.attributes.friendly_name) || e}</b><span class="st" style="color:${s && /^(on|open|playing|cleaning|heat)$/.test(s.state) ? "#ffc83d" : "#888"}">${s ? s.state + (s.attributes.current_position != null ? " " + s.attributes.current_position + "%" : "") : "–"}</span>`; } });
+  d.addEventListener("click", () => { if (e && d._h) d._h.callService(e.split(".")[0] === "cover" ? "cover" : "homeassistant", "toggle", { entity_id: e }); });
+  return d; } });
 // dashboard finta: una vista per stanza con le sue entità, più la vista generale
 const PIANI_PROVA = ((CASA.motore || {}).piani || ["terra"]);
 const meta = { ent: {} };
@@ -68,8 +75,47 @@ const perStanza = {};
 for (const [k, m] of Object.entries(meta.ent)) { const e = (CASA.entita || {})[k]; if (e) (perStanza[m.stanza] = perStanza[m.stanza] || []).push(e); }
 const views = [{ path: "home", sections: [{ cards: [{ type: "heading", heading: "SCENE" }, { type: "tile", entity: "script.esempio" }] }, { cards: [{ type: "heading", heading: "METEO" }, { type: "tile", entity: "weather.casa" }] }] }];
 for (const [stanza, vista] of Object.entries(CASA.viste || {})) if (!views.some((v) => v.path === vista)) views.push({ path: vista, sections: [{ cards: [{ type: "heading", heading: "LUCI" }, ...(perStanza[stanza] || []).map((e) => ({ type: "tile", entity: e }))] }] });
-const callWS = async () => ({ views });
-const nuovo = () => ({ callWS, states: new Proxy({ ...stati }, { get: (o, k) => o[k] || (typeof k === "string" && k.includes(".") ? st(k) : undefined) }), callService });
+// storico finto per la macchina del tempo: ogni dispositivo ha una routine credibile, un po' diversa ogni giorno
+const caso = (seme) => () => ((seme = (seme * 1664525 + 1013904223) >>> 0) / 4294967296);
+const hashS = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+function storia(m) {
+  // come il registratore di HA di serie: tiene solo gli ultimi 10 giorni
+  const lim = (() => { const d = new Date(Date.now() - 10 * 864e5); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+  const d0 = Math.max(lim, new Date(m.start_time).getTime()), d1 = new Date(m.end_time).getTime(), H = 3600e3, out = {};
+  if (d1 <= d0) return out;
+  for (const e of m.entity_ids || []) {
+    const r = caso(hashS(e) ^ Math.floor(d0 / 864e5) * 2654435761), dom = e.split(".")[0], ev = [], x = st(e), a0 = x.attributes || {};
+    const fra = (h0, h1) => d0 + (h0 + r() * (h1 - h0)) * H, metti = (t, s, a) => ev.push([t, s, a]);
+    let s0 = x.state;
+    if (dom === "light") { s0 = "off";
+      // più accensioni al giorno: mattina, qualche passaggio di giorno, sera lunga con l'intensità che cala dopo cena
+      const fasce = [[6.2, 8.8, 0.7], [9, 12.5, 0.45], [12.5, 15, 0.5], [15, 17.5, 0.45], [17.2, 20, 0.85], [20, 23.3, 0.75]];
+      for (const [h0, h1, pr] of fasce) { const volte = r() < pr ? 1 + Math.floor(r() * 2) : 0;
+        for (let k = 0; k < volte; k++) { const t = fra(h0, h1), dur = (4 + r() * (h0 >= 17 ? 110 : 35)) * 60e3, b = 110 + Math.round(r() * 145);
+          metti(t, "on", { brightness: b }); if (h0 >= 20 && dur > 30 * 60e3) metti(t + dur * 0.55, "on", { brightness: Math.round(b * 0.45) }); metti(t + dur, "off"); } } }
+    else if (dom === "cover") { s0 = "closed"; metti(fra(6.8, 8.4), "open", { current_position: 100 });
+      if (r() < 0.6) { const t = fra(12, 15); metti(t, "open", { current_position: 40 }); metti(t + (40 + r() * 90) * 60e3, "open", { current_position: 100 }); }
+      metti(fra(17, 21), "closed", { current_position: 0 }); }
+    else if (dom === "vacuum") { s0 = "docked"; if (r() < 0.85) { const t = fra(9.5, 11.5); metti(t, "cleaning"); metti(t + (35 + r() * 25) * 60e3, "returning"); metti(t + (40 + r() * 25) * 60e3, "docked"); } }
+    else if (dom === "binary_sensor" && /porta|finestra|portone|movimento/.test(e + (a0.device_class || "") + "door window motion".split(" ").filter((k) => (a0.device_class || "") === k).join())) { s0 = "off"; const n = /movimento/.test(e) || a0.device_class === "motion" ? 16 : 8 + Math.floor(r() * 8);
+      for (let i = 0; i < n; i++) { const t = fra(6.5, 22.5); metti(t, "on"); metti(t + (0.5 + r() * 3) * 60e3, "off"); } }
+    else if (dom === "media_player") { s0 = "idle"; for (const [h0, h1] of [[7, 8.5], [12.5, 14], [18.5, 22]]) if (r() < 0.7) { const t = fra(h0, h1); metti(t, "playing"); metti(t + (15 + r() * 60) * 60e3, "paused"); } }
+    else if (dom === "switch" || dom === "fan" || dom === "input_boolean") { s0 = "off"; for (let k = 0; k < 1 + Math.floor(r() * 4); k++) { const t = fra(6.5, 22.5); metti(t, "on"); metti(t + (10 + r() * 90) * 60e3, "off"); } }
+    ev.sort((p, q) => p[0] - q[0]);
+    const righe = [{ s: s0, a: a0, lu: d0 / 1000 }];
+    for (const [t, s1, a] of ev) if (t <= d1) righe.push({ s: s1, a: { ...a0, ...(a || {}) }, lu: t / 1000 });
+    out[e] = righe;
+  }
+  return out;
+}
+// ?storico=spento, ?storico=sconosciuto, ?storico=vuoto: come si comporta la macchina del tempo senza lo storico di Home Assistant
+const STORICO = new URLSearchParams(location.search).get("storico");
+const callWS = async (m) => {
+  if (!m || m.type !== "history/history_during_period") return { views };
+  if (STORICO === "sconosciuto") throw { code: "unknown_command", message: "Unknown command." };
+  return STORICO === "vuoto" ? {} : storia(m);
+};
+const nuovo = () => ({ callWS, ...(STORICO === "spento" ? { config: { state: "RUNNING", components: ["sun", "light"] } } : {}), states: new Proxy({ ...stati }, { get: (o, k) => o[k] || (typeof k === "string" && k.includes(".") ? st(k) : undefined) }), callService });
 const cinema = {};
 function callService(d, s, data) {
   if (d === "system_log") { log("registro: " + data.message.slice(0, 200)); return Promise.resolve(); }
@@ -106,7 +152,7 @@ function callService(d, s, data) {
   return Promise.resolve();
 }
 window.addEventListener("hass-more-info", (ev) => { log("more-info " + ev.detail.entityId); document.getElementById("infoEnt").textContent = ev.detail.entityId; document.getElementById("info").classList.add("vis"); });
-card.setConfig({ stanze_da: "casa" });
+card.setConfig({ stanze_da: "casa", macchina_tempo: q.get("tempo") !== "0" });
 card.hass = nuovo();
 window.prova = { card, stati, st, aggiorna: () => (card.hass = nuovo()) };
 </script>

@@ -14,6 +14,7 @@ Ecco cosa puoi fare:
 - **Entrare in una stanza.** Tocchi la cucina: la vista si avvicina alla cucina e sotto compaiono i comandi di Home Assistant per quella stanza, cioè luci, tapparelle, clima e così via.
 - **Vedere lo stato della casa a colpo d'occhio.** Una finestra aperta, il robot aspirapolvere al lavoro, una pianta da annaffiare: ogni cosa ha la sua icona nel punto giusto della casa.
 - **Giorno e sera.** Di giorno la casa è chiara e luminosa. Al tramonto la casa passa alla sera, e restano illuminate solo le stanze in cui le luci sono davvero accese. Insieme alla casa si scurisce anche il resto della dashboard.
+- **Tornare indietro nel tempo.** Tocchi l'orologio in basso a destra e compare una barra con la giornata. Facendola scorrere, la casa 3D torna com'era a quell'ora: le luci che si accendono e si spengono, le tapparelle che si muovono, le porte che si aprono, il giorno che diventa sera. Puoi rivedere gli ultimi giorni, quelli che Home Assistant conserva (di serie 10). Per esempio, scorri fino a ieri sera e scopri a che ora si è spenta l'ultima luce. Serve lo storico di Home Assistant, che di serie è già attivo: se il tuo è spento, l'AI ti avvisa e ti guida per attivarlo.
 
 La casa 3D funziona in modo fluido anche su iPad, nell'app di Home Assistant.
 
@@ -181,12 +182,34 @@ Ecco alcuni esempi. Quando rispondi "decidi tu", l'AI sceglie e ti dice cosa ha 
 | Cartella o file | Cosa contiene |
 |---|---|
 | [`PROMPT.md`](PROMPT.md) | le istruzioni da dare all'AI: è da qui che si parte |
+| [`AGGIORNA.md`](AGGIORNA.md) | le istruzioni da dare all'AI per portare alla nuova versione una casa 3D già fatta |
+| `VERSIONE` | il numero della versione del kit. Se modifichi il kit, l'AI numera le tue modifiche a parte, nel file `VERSIONE_MIA` |
 | [`LEGGIMI.md`](LEGGIMI.md) | la spiegazione tecnica, per l'AI e per chi è curioso |
 | `blender/` | i pezzi con cui l'AI costruisce la casa (muri, porte, mobili, bagni, dispositivi) e la casa d'esempio |
 | `modello_web/` | la casa pronta per Home Assistant: all'inizio contiene la casa d'esempio |
 | `scheda_ha/` | la parte che si installa in Home Assistant |
 | `prove/` | le prove automatiche, che controllano la casa 3D come la vedrebbe un iPad |
 | `strumenti/` | un programma che rende il modello più leggero |
+
+## Hai già la tua casa 3D? Aggiornala
+
+Se hai costruito la tua casa con una versione precedente del kit, non devi rifare niente: la tua casa, i tuoi mobili e la luce cotta restano come sono. Si aggiorna solo il programma della scheda. Se l'hai modificato, le tue modifiche restano: l'AI aggiunge le novità e ti chiede cosa fare solo se vanno in conflitto con qualcosa di tuo.
+
+1. **Scarica la nuova versione:** in questa pagina tocca il pulsante verde **Code**, poi **Download ZIP**. Ottieni il file `casa3d-main.zip`.
+2. **Metti lo ZIP, così com'è, nella cartella del kit che hai già usato** per costruire la tua casa.
+3. **Apri la tua AI in quella cartella** e incolla questo messaggio:
+
+   ```text
+   Voglio aggiornare la mia casa 3D. In questa cartella c'è il file casa3d-main.zip con la nuova versione del kit:
+   scompattalo in una cartella temporanea fuori da questa, apri il suo AGGIORNA.md
+   e segui il testo tra INIZIO PROMPT e FINE PROMPT, guidandomi un passo alla volta.
+   ```
+
+4. L'AI riconosce la tua versione, ti elenca le versioni uscite dopo, spiegandoti cosa fa ogni funzione, e **scegli tu quali vuoi**: tutte, alcune o nessuna. Quelle che non scegli restano spente e puoi accenderle più avanti. Poi fa una copia di sicurezza, aggiorna la scheda, controlla con te ogni novità che hai scelto e la installa in Home Assistant solo dopo il tuo sì.
+
+Vale per ogni nuova versione: se la tua è già aggiornata, l'AI te lo dice e ti chiede solo se vuoi accendere quelle che avevi lasciato spente.
+
+---
 
 ## Licenza
 
